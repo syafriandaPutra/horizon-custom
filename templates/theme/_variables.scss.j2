@@ -1,0 +1,16 @@
+// Dibuat otomatis dari group_vars/all.yml (repo horizon-custom). Jangan edit di server.
+$brand-primary:                  {{ brand_primary }};
+$brand-accent:                   {{ brand_accent }};
+$lab-navbar-bg:                  {{ brand_navbar }};
+
+$navbar-default-bg:              $lab-navbar-bg;
+$navbar-default-border:          darken($lab-navbar-bg, 5%);
+$navbar-default-color:           #e6edf5;
+$navbar-default-link-color:      #e6edf5;
+$navbar-default-link-hover-color: #ffffff;
+$navbar-default-link-active-color: #ffffff;
+$navbar-default-link-active-bg:  lighten($lab-navbar-bg, 8%);
+$navbar-default-toggle-border-color: #e6edf5;
+$navbar-default-toggle-icon-bar-bg: #e6edf5;
+
+@import "themes/default/variables";

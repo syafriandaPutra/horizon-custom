@@ -1,0 +1,68 @@
+---
+# Pasang tema + dashboard "Lab" ke Horizon di semua node [horizon].
+# Aman dijalankan berulang (mis. setelah kolla-ansible reconfigure/upgrade).
+- name: Kustomisasi Horizon
+  hosts: horizon
+  become: true
+  serial: 1            # satu controller per giliran -> Horizon HA tetap melayani
+  vars:
+    build: "{{ bundle_dir }}/build"
+  tasks:
+    - name: Folder build
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ build }}/enabled"
+        - "{{ build }}/settings"
+        - "{{ build }}/theme/labtheme/static/img"
+
+    - name: Salin paket dashboard, file enabled, tema statis, skrip
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        mode: preserve
+      loop:
+        - { src: files/labdash,                     dest: "{{ build }}/" }
+        - { src: files/enabled/,                    dest: "{{ build }}/enabled/" }
+        - { src: files/theme/labtheme/static/_styles.scss, dest: "{{ build }}/theme/labtheme/static/_styles.scss" }
+        - { src: files/horizon-apply.sh,            dest: "{{ bundle_dir }}/horizon-apply.sh" }
+
+    - name: Render branding (warna, logo, settings)
+      ansible.builtin.template:
+        src: "{{ item.src }}"
+        dest: "{{ build }}/{{ item.dest }}"
+        mode: "0644"
+      loop:
+        - { src: templates/theme/_variables.scss.j2,  dest: theme/labtheme/static/_variables.scss }
+        - { src: templates/theme/logo.svg.j2,         dest: theme/labtheme/static/img/logo.svg }
+        - { src: templates/theme/logo-splash.svg.j2,  dest: theme/labtheme/static/img/logo-splash.svg }
+        - { src: templates/_99999_labcustom.py.j2,    dest: settings/_99999_labcustom.py }
+
+    - name: Terapkan ke Horizon (validasi, collectstatic, compress, restart)
+      ansible.builtin.command: >
+        bash {{ bundle_dir }}/horizon-apply.sh apply {{ build }} {{ horizon_runtime }}
+      register: apply_out
+      changed_when: true
+
+    - name: Hasil
+      ansible.builtin.debug:
+        msg: "{{ apply_out.stdout_lines }}"
+
+    - name: Tunggu Horizon kembali menjawab di node ini
+      ansible.builtin.shell: |
+        for i in $(seq 1 30); do
+          code=$(curl -sk -o /dev/null -w '%{http_code}' "http://{{ ansible_host }}/auth/login/" || true)
+          [ "$code" = 000 ] && code=$(curl -sk -o /dev/null -w '%{http_code}' "https://{{ ansible_host }}/auth/login/" || true)
+          case "$code" in 200|302) echo "$code"; exit 0;; esac
+          sleep 5
+        done
+        echo "$code"; exit 1
+      register: hz_http
+      changed_when: false
+      failed_when: false
+
+    - name: Status HTTP halaman login
+      ansible.builtin.debug:
+        msg: "Horizon {{ inventory_hostname }}: HTTP {{ hz_http.stdout | default('?') }} {{ '(OK)' if hz_http.rc == 0 else '(cek manual, mungkin Horizon listen di IP/port lain)' }}"

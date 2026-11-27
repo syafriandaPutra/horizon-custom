@@ -1,0 +1,65 @@
+// Gaya tambahan tema labtheme (repo horizon-custom)
+@import "themes/default/styles";
+
+// ---------- Navbar ----------
+.navbar-default {
+  border-bottom: 3px solid $brand-accent;
+}
+.navbar-brand {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  .openstack-logo { height: 34px; width: auto; }
+}
+
+// ---------- Login ----------
+.login .splash-logo,
+.splash-logo {
+  width: 320px;
+  max-width: 90%;
+  height: auto;
+  margin: 24px 0 8px;
+}
+.login .panel-heading {
+  border-top: 4px solid $brand-primary;
+}
+
+// ---------- Sidebar ----------
+#sidebar .openstack-dashboard.active > a,
+#sidebar .openstack-panel.active > a {
+  border-left: 3px solid $brand-accent;
+}
+
+// ---------- Halaman Lab > Ringkasan Lab ----------
+.lab-overview {
+  .lab-meta { color: $gray; margin-bottom: 16px; }
+  h3 { margin-top: 28px; font-size: 18px; .label { font-size: 11px; vertical-align: middle; margin-left: 6px; } }
+
+  .lab-cards {
+    display: flex; flex-wrap: wrap; gap: 16px;
+  }
+  .lab-card {
+    flex: 1 1 160px;
+    background: #fff;
+    border: 1px solid $gray-lighter;
+    border-top: 4px solid $brand-primary;
+    border-radius: 4px;
+    padding: 14px 18px;
+    .lab-card-value { font-size: 32px; font-weight: 600; line-height: 1.1; color: $brand-primary; }
+    .lab-card-label { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: $gray-dark; }
+    .lab-card-sub   { font-size: 12px; color: $gray; margin-top: 2px; }
+  }
+
+  .lab-quotas {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 24px;
+  }
+  .lab-quota-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .lab-quota .progress { height: 10px; margin-bottom: 8px; }
+
+  .lab-table { background: #fff; }
+  .lab-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 6px; vertical-align: middle;
+    &.up   { background: $brand-success; }
+    &.down { background: $brand-danger; }
+  }
+}

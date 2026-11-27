@@ -1,0 +1,11 @@
+# Dibuat otomatis oleh repo horizon-custom. Jangan edit di server.
+SITE_BRANDING = {{ brand_name | to_json }}
+
+AVAILABLE_THEMES = [
+    ('labtheme', {{ brand_name | to_json }}, 'themes/labtheme'),
+{% if keep_default_themes %}
+    ('default', 'Default', 'themes/default'),
+    ('material', 'Material', 'themes/material'),
+{% endif %}
+]
+DEFAULT_THEME = 'labtheme'

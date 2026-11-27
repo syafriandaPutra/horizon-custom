@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Ringkasan Lab" %}{% endblock %}
+
+{% block main %}
+<div class="lab-overview">
+
+  <p class="lab-meta">
+    {% trans "Proyek" %} <strong>{{ project_name }}</strong> &middot;
+    {% trans "User" %} <strong>{{ user_name }}</strong>
+    {% if region %}&middot; {% trans "Region" %} <strong>{{ region }}</strong>{% endif %}
+  </p>
+
+  {% if errors %}
+  <div class="alert alert-warning">
+    <strong>{% trans "Sebagian data gagal diambil:" %}</strong>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="lab-cards">
+    {% for c in cards %}
+    <div class="lab-card">
+      <div class="lab-card-value">{{ c.value }}</div>
+      <div class="lab-card-label">{{ c.label }}</div>
+      {% if c.sub %}<div class="lab-card-sub">{{ c.sub }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if is_admin %}
+  <h3>{% trans "Kesehatan layanan" %}
+    {% if services_down %}<span class="label label-danger">{{ services_down }} {% trans "bermasalah" %}</span>
+    {% else %}<span class="label label-success">{% trans "semua normal" %}</span>{% endif %}
+  </h3>
+  <table class="table table-condensed table-striped lab-table">
+    <thead><tr><th>{% trans "Layanan" %}</th><th>{% trans "Host" %}</th><th>{% trans "Zona" %}</th><th>{% trans "Status" %}</th></tr></thead>
+    <tbody>
+    {% for s in services %}
+      <tr class="{% if not s.up %}danger{% endif %}">
+        <td>{{ s.svc }}</td><td>{{ s.host }}</td><td>{{ s.zone }}</td>
+        <td><span class="lab-dot {% if s.up %}up{% else %}down{% endif %}"></span>{{ s.state }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="4">{% trans "Tidak ada data." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>{% trans "Hypervisor" %}</h3>
+  <table class="table table-condensed table-striped lab-table">
+    <thead><tr><th>{% trans "Nama" %}</th><th>{% trans "State" %}</th><th>{% trans "VM jalan" %}</th><th>{% trans "vCPU dipakai / total" %}</th><th>{% trans "RAM MB dipakai / total" %}</th></tr></thead>
+    <tbody>
+    {% for h in hypervisors %}
+      <tr class="{% if not h.up %}danger{% endif %}">
+        <td>{{ h.name }}</td><td><span class="lab-dot {% if h.up %}up{% else %}down{% endif %}"></span>{{ h.state }}</td>
+        <td>{{ h.vms }}</td><td>{{ h.vcpus }}</td><td>{{ h.ram }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="5">{% trans "Tidak ada data." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <h3>{% trans "Pemakaian kuota proyek" %}</h3>
+  <div class="lab-quotas">
+    {% for q in quota_rows %}
+    <div class="lab-quota">
+      <div class="lab-quota-head"><span>{{ q.label }}</span><span>{{ q.used }} / {{ q.quota }} {{ q.unit }}</span></div>
+      <div class="progress"><div class="progress-bar progress-bar-{{ q.level }}" style="width: {{ q.pct }}%"></div></div>
+    </div>
+    {% empty %}<p>{% trans "Kuota tidak tersedia." %}</p>
+    {% endfor %}
+  </div>
+
+  <h3>{% trans "Instance" %}</h3>
+  <table class="table table-condensed table-striped lab-table">
+    <thead><tr><th>{% trans "Nama" %}</th><th>{% trans "Status" %}</th><th>{% trans "IP" %}</th>{% if is_admin %}<th>{% trans "Host" %}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for i in instance_rows %}
+      <tr><td>{{ i.name }}</td>
+        <td><span class="lab-dot {% if i.ok %}up{% else %}down{% endif %}"></span>{{ i.status }}</td>
+        <td>{{ i.ips }}</td>{% if is_admin %}<td>{{ i.host }}</td>{% endif %}</tr>
+    {% empty %}<tr><td colspan="4">{% trans "Belum ada instance di proyek ini." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>{% trans "Endpoint publik" %}</h3>
+  <table class="table table-condensed lab-table">
+    <thead><tr><th>{% trans "Tipe" %}</th><th>{% trans "Nama" %}</th><th>URL</th></tr></thead>
+    <tbody>
+    {% for e in endpoints %}<tr><td>{{ e.type }}</td><td>{{ e.name }}</td><td><code>{{ e.url }}</code></td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+</div>
+{% endblock %}

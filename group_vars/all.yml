@@ -1,0 +1,22 @@
+# ===== Variabel umum. Biasanya cukup ubah inventory.ini saja. =====
+ansible_user: student
+ansible_password: student          # password lab
+ansible_become_password: student
+ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+
+bundle_dir: /opt/horizon-custom    # salinan paket di node Horizon
+
+# ----- Branding (bebas diubah) -----
+brand_name: "Rian Lab Cloud"       # judul tab browser + teks logo
+brand_tagline: "OpenStack Lab - Datacomm"
+brand_primary: "#0b5cad"           # warna utama (tombol, link)
+brand_navbar: "#0a2540"            # warna navbar atas
+brand_accent: "#f5a623"            # aksen (garis bawah navbar, logo)
+
+# Tema baru jadi default; tema bawaan tetap bisa dipilih di menu user.
+keep_default_themes: true
+
+# Runtime Horizon: auto | kolla | osa | host
+#   auto  = deteksi sendiri (container docker "horizon" -> kolla,
+#           container LXC "*horizon*" -> openstack-ansible, selain itu host/apache)
+horizon_runtime: auto

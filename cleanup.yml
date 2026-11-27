@@ -1,0 +1,33 @@
+---
+# Rollback: kembalikan Horizon ke tampilan bawaan di semua node [horizon].
+- name: Hapus kustomisasi Horizon
+  hosts: horizon
+  become: true
+  serial: 1
+  tasks:
+    - name: Cek skrip ada
+      ansible.builtin.stat:
+        path: "{{ bundle_dir }}/horizon-apply.sh"
+      register: script
+
+    - name: Salin skrip bila belum ada
+      ansible.builtin.copy:
+        src: files/horizon-apply.sh
+        dest: "{{ bundle_dir }}/horizon-apply.sh"
+        mode: "0755"
+      when: not script.stat.exists
+
+    - name: Hapus file kustom dari Horizon + rebuild static + restart
+      ansible.builtin.command: >
+        bash {{ bundle_dir }}/horizon-apply.sh remove {{ bundle_dir }}/build {{ horizon_runtime }}
+      register: rm_out
+      changed_when: true
+
+    - name: Hasil
+      ansible.builtin.debug:
+        msg: "{{ rm_out.stdout_lines }}"
+
+    - name: Hapus folder bundle
+      ansible.builtin.file:
+        path: "{{ bundle_dir }}"
+        state: absent
